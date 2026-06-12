@@ -1,0 +1,512 @@
+<!-- Title: Leo Diamonds Web App Client Portal:leo_diamonds_app.html -->
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Leo Diamonds - Recargas al Instante</title>
+    <!-- Tailwind CSS CDN for high-end modern layout -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <!-- Futuristic and premium gamer fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Comfortaa:wght@400;700&family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <script src="app.js"></script>
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Plus Jakarta Sans', 'sans-serif'],
+                        comfortaa: ['Comfortaa', 'sans-serif'],
+                    },
+                    colors: {
+                        cyberDark: '#040612',
+                        cyberCard: '#090e24',
+                        accentPurple: '#8b5cf6',
+                        accentCyan: '#06b6d4',
+                        accentGold: '#ffd700',
+                        accentOrange: '#ff8c00',
+                        accentEmerald: '#10b981'
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            background-color: #020308;
+            background-image: 
+                radial-gradient(circle at 10% 20%, rgba(139, 92, 246, 0.15) 0%, transparent 40%),
+                radial-gradient(circle at 90% 80%, rgba(6, 182, 212, 0.15) 0%, transparent 40%);
+            background-attachment: fixed;
+        }
+        /* Custom neon scrollbar */
+        ::-webkit-scrollbar {
+            width: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #040612;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #8b5cf6;
+            border-radius: 10px;
+        }
+        /* Glow animations */
+        .neon-border-purple:focus {
+            border-color: #8b5cf6;
+            box-shadow: 0 0 15px rgba(139, 92, 246, 0.4);
+        }
+        .neon-border-cyan:focus {
+            border-color: #06b6d4;
+            box-shadow: 0 0 15px rgba(6, 182, 212, 0.4);
+        }
+        .glowing-btn-emerald {
+            box-shadow: 0 0 20px rgba(16, 185, 129, 0.3);
+        }
+        .glowing-btn-emerald:hover {
+            box-shadow: 0 0 30px rgba(16, 185, 129, 0.6);
+        }
+        /* Glassmorphism utility */
+        .glass-card {
+            background: rgba(9, 14, 36, 0.7);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+        }
+    </style>
+</head>
+
+<!-- ==========================================
+     LIENZO GENERAL: APERTURA DEL CUERPO
+     ========================================== -->
+<body class="text-white min-h-screen font-sans flex flex-col justify-between">
+
+<!-- ==========================================
+     CUADRO 1: GATEKEEPER / COOKIE GATE 
+========================================== -->
+<section id="cuadro-1" class="soto-cuadro" style="display: block;">
+    <div class="modal-overlay" style="position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0, 0, 0, 0.85); display: flex; justify-content: center; align-items: center; z-index: 9999;">
+        <div class="cookie-gate" style="background: #1a1a2e; border: 2px solid #f97316; padding: 40px; border-radius: 12px; text-align: center; max-width: 400px; width: 90%; box-shadow: 0px 0px 20px rgba(249, 115, 22, 0.3);">
+            
+            <!-- Branding: Corona + Título -->
+            <div style="margin-bottom: 20px;">
+                <span style="font-size: 40px; display: block; margin-bottom: 5px;">👑</span> 
+                <h1 style="font-weight: 700; font-size: 28px; color: #ffffff; letter-spacing: 2px; text-transform: uppercase; margin: 0;">
+                    LEO DIAMONDS
+                </h1>
+            </div>
+            
+            <!-- Línea divisoria naranja -->
+            <div style="height: 2px; background: #f97316; width: 80px; margin: 0 auto 30px;"></div>
+            
+            <!-- Mensaje de advertencia y cookies -->
+            <p style="font-size: 11px; color: #94a3b8; line-height: 1.6; margin-bottom: 30px; text-transform: uppercase; letter-spacing: 1px;">
+                Portal exclusivo de acceso restringido.<br>
+                Al ingresar, aceptas el uso de cookies de seguridad.
+            </p>
+
+            <!-- Botón de acción con ID correcto para la transición -->
+            <button id="btn-activar-sesion" class="soto-btn-save" style="width: 100%; max-width: 250px; cursor: pointer;">
+                Entrar al Portal
+            </button>
+            
+        </div>
+    </div>
+</section>
+
+<!-- ==========================================
+ CUADRO 2: LOGIN Y REGISTRO GAMER - LEO DIAMONDS 
+ ========================================== -->
+<section id="cuadro-2" class="soto-cuadro" style="display: none;">
+    <div class="modal-overlay" style="position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0, 0, 0, 0.9); display: flex; justify-content: center; align-items: center; z-index: 9999;">
+        
+        <div class="container-form register" style="background: #1a1a2e; border: 2px solid #6f42c1; padding: 30px; border-radius: 12px; max-width: 450px; width: 90%; box-shadow: 0px 0px 25px rgba(111, 66, 193, 0.4); color: white;">
+            
+            <!-- Contenedor Dinámico de Títulos -->
+            <div id="auth-header" style="text-align: center; margin-bottom: 20px;">
+                <h2 id="auth-title" style="font-size: 24px; margin-bottom: 5px; color: #fff;">Crear una Cuenta</h2>
+                <p id="auth-subtitle" style="font-size: 13px; color: #94a3b8;">Regístrate para vincular tus ID y registrar tus pagos en el ORM.</p>
+            </div>
+
+            <!-- Formulario Unificado -->
+            <form id="form-registro" class="form" style="display: flex; flex-direction: column; gap: 12px;">
+                
+                <!-- CORRECCIÓN CLAVE: Campo Nombre mutado a Nickname de Free Fire con soporte Unicode -->
+                <div id="container-reg-nombre-wrapper" style="display: flex; flex-direction: column; gap: 4px;">
+                    <label id="container-reg-nombre" style="display: flex; align-items: center; background: #0f0f1e; padding: 12px; border-radius: 6px; border: 1px solid #333; width: 100%;">
+                        <i class='bx bx-user' style="margin-right: 10px; color: #6f42c1;"></i>
+                        <input type="text" id="reg-nombre" name="nombre_cuenta" placeholder="Nombre de la Cuenta / Nick (Ej: «⚡A S E S ⚡ N O ♡»)" required style="background: transparent; border: none; color: white; width: 100%; outline: none; font-size: 13px;">
+                    </label>
+                    <span id="label-ayuda-unicode" style="font-size: 10px; color: #64748b; padding-left: 4px;">Puedes pegar tus símbolos y caracteres especiales directamente aquí.</span>
+                </div>
+
+                <label style="display: flex; align-items: center; background: #0f0f1e; padding: 12px; border-radius: 6px; border: 1px solid #333;">
+                    <i class='bx bx-envelope' style="margin-right: 10px; color: #6f42c1;"></i>
+                    <input type="email" id="reg-correo" name="email" placeholder="Correo electrónico" required style="background: transparent; border: none; color: white; width: 100%; outline: none;">
+                </label>
+
+                <!-- Campo ID: Vinculado para validación en la base de datos de Django -->
+                <label id="container-reg-id" style="display: flex; align-items: center; background: #0f0f1e; padding: 12px; border-radius: 6px; border: 1px solid #333;">
+                    <i class='bx bx-id-card' style="margin-right: 10px; color: #6f42c1;"></i>
+                    <input type="text" id="reg-id" name="player_id" placeholder="ID de Free Fire (Validación Real)" required style="background: transparent; border: none; color: white; width: 100%; outline: none;">
+                </label>
+                
+                <!-- Botón de Envío -->
+                <input type="submit" id="btn-auth-submit" value="Registrarse" class="soto-btn-save" style="width: 100%; margin-top: 10px; padding: 12px; background: #6f42c1; color: white; border: none; border-radius: 6px; font-weight: bold; cursor: pointer; text-transform: uppercase; letter-spacing: 1px;">
+            </form>
+
+            <!-- Selector inferior para cambiar de modo -->
+            <div style="text-align: center; margin-top: 20px; border-top: 1px solid #2d2d44; padding-top: 15px;">
+                <p id="toggle-text" style="font-size: 13px; color: #94a3b8; margin: 0;">
+                    ¿Ya eres miembro? <button id="btn-toggle-auth" type="button" style="background: none; border: none; color: #f97316; font-weight: bold; cursor: pointer; text-decoration: underline; padding: 0; margin-left: 5px;">Iniciar Sesión</button>
+                </p>
+            </div>
+
+        </div>
+    </div>
+</section>
+
+       <!-- ==========================================================================
+     CUADRO 3: ENCABEZADO EJECUTIVO (NAVIGATION HEADER) - ENLACES REPARADOS
+     ========================================================================== -->
+<header class="glass-card sticky top-0 z-40 w-full px-6 py-4 flex justify-between items-center border-b border-white/10">
+    <!-- Contenedor del Logo e Identidad -->
+    <div class="logo-container">
+        <span class="text-accentGold text-2xl animate-pulse">
+            <i class="fa-solid fa-crown text-accentGold drop-shadow-[0_0_10px_rgba(255,215,0,0.5)]"></i>
+        </span>
+        <h1 class="font-comfortaa font-bold text-xl tracking-wide bg-gradient-to-r from-white via-slate-100 to-accentGold bg-clip-text text-transparent">
+            LEO <span class="text-accentGold font-extrabold">DIAMONDS</span>
+        </h1>
+    </div>
+    
+    <!-- Contenedor de Soporte Técnico, Telegram y Estado del Servidor -->
+    <div class="flex items-center gap-3">
+        <!-- 1. CORRECCIÓN DEFINITIVA WHATSAPP WEB: Sin barras diagonales corruptas (?phone) -->
+        <a href="https://web.whatsapp.com/send?phone=584228081157" target="_blank" class="support-btn">
+            <i class="fa-brands fa-whatsapp text-sm"></i>
+            <span class="hidden md:inline">Soporte Express</span>
+        </a>
+
+        <!-- 2. CORRECCIÓN TELEGRAM CANAL: Vista de canal limpio responsivo -->
+        <a href="https://t.me/s/+ku0H252gQltjMTY5" target="_blank" class="support-btn" style="background: rgba(14, 165, 233, 0.1); border-color: rgba(14, 165, 233, 0.2); color: #38bdf8; display: flex; align-items: center; gap: 6px;">
+            <i class="fa-solid fa-paper-plane text-xs"></i>
+            <span class="hidden md:inline">Grupo de Telegram oficial</span>
+        </a>
+
+        <!-- 3. Indicador de Sincronización del Servidor -->
+        <div class="server-status">
+            <i class="fa-solid fa-signal text-accentEmerald mr-1"></i> Servidor: <span class="text-white font-semibold">ONLINE</span>
+        </div>
+    </div>
+</header>
+
+<!-- ¡ESTA ES LA LÍNEA CRUCIAL QUE DEVUELVE EL ANCHO Y EL CENTRADO A TU SPA! -->
+<main class="flex-grow w-full max-w-4xl mx-auto px-4 py-8">
+
+
+        <!-- ==========================================
+             CUADRO 4: HERO BRANDING WIDGET (SLOGAN)
+             ========================================== -->
+        <div class="text-center mb-8">
+            <h2 class="text-3xl md:text-4xl font-extrabold tracking-tight bg-gradient-to-r from-white via-slate-200 to-slate-400 bg-clip-text text-transparent mb-2">
+                Inyección Automática de Diamantes
+            </h2>
+            <p class="text-slate-400 text-sm max-w-lg mx-auto leading-relaxed">
+                Ingresa tu ID, selecciona tu método de pago local o internacional, tu paquete de diamantes, ¡y listo! Procesamiento en menos de 60 segundos.
+            </p>
+        </div>
+
+        <!-- Apertura del contenedor secuencial de pasos -->
+        <div class="space-y-6">
+
+            
+    <!-- ==========================================
+     CUADRO 5: VALIDACIÓN DE ID DE JUGADOR (PASO 1)
+     ========================================== -->
+<section class="glass-card p-6 rounded-2xl relative overflow-hidden transition-all duration-300">
+    <div class="absolute top-0 left-0 w-1.5 h-full bg-purple-500"></div>
+    <div class="flex items-center justify-between mb-4">
+        <div class="flex items-center gap-3">
+            <span class="w-8 h-8 rounded-full bg-purple-500/25 flex items-center justify-center text-purple-400 font-bold">1</span>
+            <h3 class="font-bold text-lg">Identificación de Cuenta de Garena</h3>
+        </div>
+        <!-- Badge dinámico de estado profesional (Sin la palabra simulado) -->
+        <span id="validation-status" class="text-xs font-semibold px-2 py-1 rounded bg-slate-800 text-slate-400 border border-white/5 transition-colors duration-300">Sin Validar</span>
+    </div>
+    
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-4 items-end">
+        <div class="md:col-span-2">
+            <label for="player-id" class="block text-xs font-semibold text-slate-400 uppercase tracking-wider mb-2">ID del Jugador</label>
+            <div class="relative flex items-center mb-3">
+                <!-- Ícono de Documento de Identidad / Usuario -->
+                <div class="absolute inset-y-0 left-0 flex items-center pl-3.5 pointer-events-none text-slate-500">
+                    <svg xmlns="http://w3.org" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="w-5 h-5">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M15 9h3.75M15 12h3.75M15 15h3.75M4.5 19.5h15a2.25 2.25 0 0 0 2.25-2.25V6.75A2.25 2.25 0 0 0 19.5 4.5h-15a2.25 2.25 0 0 0-2.25 2.25v10.5A2.25 2.25 0 0 0 4.5 19.5Zm6-10.125a1.875 1.875 0 1 1-3.75 0 1.875 1.875 0 0 1 3.75 0Zm1.294 6.336a6.721 6.721 0 0 1-6.338 0 3.375 3.375 0 0 1 6.338 0Z" />
+                    </svg>
+                </div>
+
+                <!-- Input Profesional -->
+                <input 
+                    type="text" 
+                    id="player-id" 
+                    inputmode="numeric"
+                    pattern="[0-9]*"
+                    placeholder="Ej: 12463509345" 
+                    maxlength="12"
+                    class="w-full pl-11 pr-12 py-3 bg-[#0a0a0f] border border-white/10 rounded-xl text-white placeholder-slate-600 focus:outline-none neon-border-purple tracking-wider font-semibold"
+                >
+
+                <!-- Botón Mostrar / Ocultar ID -->
+                <button 
+                    type="button" 
+                    id="btn-toggle-visibility" 
+                    onclick="toggleIdVisibility()"
+                    class="absolute inset-y-0 right-0 flex items-center pr-3.5 text-slate-500 hover:text-purple-400 transition-colors focus:outline-none"
+                    title="Mostrar/Ocultar ID"
+                >
+                    <svg id="eye-icon" xmlns="http://w3.org" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="w-5 h-5">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M2.036 12.322a1.012 1.012 0 0 1 0-.639C3.423 7.51 7.36 4.5 12 4.5c4.638 0 8.573 3.007 9.963 7.178.07.207.07.431 0 .639C20.577 16.49 16.64 19.5 12 19.5c-4.638 0-8.573-3.007-9.963-7.178Z" />
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 1 1-6 0 3 3 0 0 1 6 0Z" />
+                    </svg>
+                </button>
+            </div>
+            
+            <button type="button" id="btn-validate" onclick="validatePlayerID()" class="w-full py-3 bg-gradient-to-r from-purple-500 to-indigo-600 hover:from-purple-500/90 hover:to-indigo-600/90 text-white font-bold rounded-xl transition-all flex items-center justify-center gap-2 active:scale-95 text-sm shadow-lg shadow-purple-500/20">
+                <i class="fa-solid fa-magnifying-glass"></i> Validar Jugador
+            </button>
+        </div>
+    </div>
+
+    <!-- Perfil real del jugador (Soporta fuentes Unicode especiales) -->
+    <div id="player-profile-box" class="hidden mt-4 p-4 bg-emerald-500/5 rounded-xl border border-emerald-500/20 flex items-center justify-between transition-all duration-300">
+        <div class="flex items-center gap-3">
+            <i class="fa-solid fa-circle-check text-emerald-500 text-xl"></i>
+            <div>
+                <p class="text-xs text-slate-400 font-medium">Propietario de la Cuenta</p>
+                <!-- Estilos de fuentes de respaldo aplicados directamente para caracteres de Free Fire -->
+                <p id="verified-name" class="font-bold text-white text-base tracking-wide" style="font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Segoe UI Emoji', 'Apple Color Emoji', sans-serif;"></p>
+            </div>
+        </div>
+    </div>
+</section>
+
+    
+                 <!-- ==========================================
+                 CUADRO 6: SELECCIÓN DE MÉTODO DE PAGO (PASO 2)
+                 ========================================== -->
+            <section id="step-payment-methods" class="glass-card p-6 rounded-2xl relative overflow-hidden transition-all duration-300">
+                <!-- Línea de estado visual izquierda -->
+                <div class="absolute top-0 left-0 w-1.5 h-full bg-accentCyan"></div>
+                
+                <!-- Encabezado de la Sección -->
+                <div class="flex items-center gap-3 mb-4">
+                    <span class="w-8 h-8 rounded-full bg-accentCyan/20 flex items-center justify-center text-accentCyan font-bold">2</span>
+                    <h3 class="font-bold text-lg">Selecciona tu Método de Pago</h3>
+                </div>
+                
+                <!-- Cuadrícula de Métodos de Pago Disponibles -->
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                    <!-- Opción: Pago Móvil -->
+                    <button type="button" id="pay-pm" onclick="setPaymentMethod(this, 'pm')" class="relative flex items-center justify-between p-4 bg-cyberDark/40 border-2 border-accentCyan rounded-2xl text-left transition-all hover:bg-cyberDark/60 group">
+                        <div class="flex items-center gap-3">
+                            <div class="w-10 h-10 rounded-full bg-accentCyan/10 flex items-center justify-center text-accentCyan group-hover:scale-110 transition-transform">
+                                <i class="fa-solid fa-mobile-screen-button text-lg"></i>
+                            </div>
+                            <div>
+                                <h4 class="font-bold text-sm text-white">Pago Móvil</h4>
+                                <p class="text-[11px] text-slate-400">Banco de Venezuela (Bs.)</p>
+                            </div>
+                        </div>
+                        <div class="text-xs bg-accentCyan/20 text-accentCyan border border-accentCyan/30 font-bold px-2 py-1 rounded-md uppercase">Local</div>
+                    </button>
+
+                    <!-- Opción: PayPal -->
+                    <button type="button" id="pay-pp" onclick="setPaymentMethod(this, 'pp')" class="relative flex items-center justify-between p-4 bg-cyberDark/40 border-2 border-white/5 rounded-2xl text-left transition-all hover:bg-cyberDark/60 group">
+                        <div class="flex items-center gap-3">
+                            <div class="w-10 h-10 rounded-full bg-blue-500/10 flex items-center justify-center text-blue-400 group-hover:scale-110 transition-transform">
+                                <i class="fa-brands fa-paypal text-lg"></i>
+                            </div>
+                            <div>
+                                <h4 class="font-bold text-sm text-white">PayPal</h4>
+                                <p class="text-[11px] text-slate-400">Internacional / Tarjetas</p>
+                            </div>
+                        </div>
+                        <div class="text-xs bg-blue-500/10 text-blue-400 border border-blue-500/20 font-bold px-2 py-1 rounded-md uppercase">Intl</div>
+                    </button>
+
+                    <!-- Opción Nueva: Binance Pay (Reemplaza a Zinli) -->
+                    <button type="button" id="pay-bnp" onclick="setPaymentMethod(this, 'binance')" class="relative flex items-center justify-between p-4 bg-cyberDark/40 border-2 border-white/5 rounded-2xl text-left transition-all hover:bg-cyberDark/60 group">
+                        <div class="flex items-center gap-3">
+                            <!-- Color amarillo distintivo para la pasarela cripto -->
+                            <div class="w-10 h-10 rounded-full bg-amber-500/10 flex items-center justify-center text-amber-400 group-hover:scale-110 transition-transform">
+                                <i class="fa-solid fa-coins text-lg"></i>
+                            </div>
+                            <div>
+                                <h4 class="font-bold text-sm text-white">Binance Pay</h4>
+                                <p class="text-[11px] text-slate-400">Criptomonedas / USDT</p>
+                            </div>
+                        </div>
+                        <div class="text-xs bg-amber-500/10 text-amber-400 border border-amber-500/20 font-bold px-2 py-1 rounded-md uppercase">Crypto</div>
+                    </button>
+                </div>
+            </section>
+                  
+            <!-- ==========================================
+                 CUADRO 7: REJILLA DE PRODUCTOS (PASO 3)
+                 ========================================== -->
+            <section id="step-product-catalog" class="glass-card p-6 rounded-2xl relative overflow-hidden transition-all duration-300">
+                <!-- Línea de estado visual izquierda dorada -->
+                <div class="absolute top-0 left-0 w-1.5 h-full bg-accentGold"></div>
+                
+                <!-- Encabezado de Sección y Selector de Categorías -->
+                <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-6">
+                    <div class="flex items-center gap-3">
+                        <span class="w-8 h-8 rounded-full bg-accentGold/20 flex items-center justify-center text-accentGold font-bold">3</span>
+                        <h3 class="font-bold text-lg">Selecciona tu Paquete Oficial</h3>
+                    </div>
+                    
+                    <!-- Sub-category Tabs Switcher Estilo Gamer -->
+                    <div class="flex bg-cyberDark/80 p-1 rounded-xl border border-white/10">
+                        <button type="button" id="tab-diamonds" onclick="switchProductTab('diamonds')" class="px-4 py-2 bg-gradient-to-r from-accentPurple to-indigo-600 text-white rounded-lg text-xs font-bold transition-all">
+                            <i class="fa-solid fa-gem mr-1.5 text-accentGold drop-shadow-[0_0_5px_rgba(255,215,0,0.5)]"></i> Diamantes FF
+                        </button>
+                        <button type="button" id="tab-passes" onclick="switchProductTab('passes')" class="px-4 py-2 text-slate-400 hover:text-white rounded-lg text-xs font-bold transition-all">
+                            <i class="fa-solid fa-id-card-clip mr-1.5"></i> Suscripciones y Pases
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Área de Despliegue de Productos: Renderizado Asíncrono Inteligente -->
+                <div id="products-grid" class="grid grid-cols-2 md:grid-cols-3 gap-4">
+                    <!-- Las tarjetas premium se inyectarán aquí dinámicamente mediante el JS Engine aplicando el 30% -->
+                </div>
+            </section>
+
+                <!-- ==========================================
+                 CUADRO 8: CONSOLA DE FACTURACIÓN Y PAGO (PASO 4)
+                 ========================================== -->
+            <section id="step-billing-console" class="glass-card p-6 rounded-2xl relative overflow-hidden transition-all duration-300">
+                <!-- Línea de estado visual izquierda esmeralda -->
+                <div class="absolute top-0 left-0 w-1.5 h-full bg-accentEmerald"></div>
+                
+                <!-- Encabezado de la Sección -->
+                <div class="flex items-center gap-3 mb-4">
+                    <span class="w-8 h-8 rounded-full bg-accentEmerald/20 flex items-center justify-center text-accentEmerald font-bold">4</span>
+                    <h3 class="font-bold text-lg">Consola de Facturación y Pago</h3>
+                </div>
+
+                <!-- Distribución del Checkout: Instrucciones (Izquierda) y Resumen (Derecha) -->
+                <div class="grid grid-cols-1 md:grid-cols-5 gap-6">
+                    <!-- Columna Izquierda: Instrucciones Dinámicas del Canal de Pago -->
+                    <div class="md:col-span-3 space-y-4">
+                        <div id="payment-instructions-container" class="bg-cyberDark/60 p-5 rounded-xl border border-white/5 relative min-h-[150px]">
+                            <!-- Injected por JS (Muestra datos de Pago Móvil, PayPal o Binance Pay según selección) -->
+                            <p class="text-xs text-slate-500 italic text-center pt-8">Selecciona un método de pago y un paquete de diamantes para ver las instrucciones de facturación.</p>
+                        </div>
+                    </div>
+
+                    <!-- Columna Derecha: Sumario de Orden y Control de Transacción -->
+                    <div class="md:col-span-2 bg-cyberDark/80 p-5 rounded-xl border border-white/5 flex flex-col justify-between">
+                        <div>
+                            <h4 class="font-bold text-xs uppercase tracking-wider text-slate-400 mb-3 border-b border-white/5 pb-2">Resumen de Orden</h4>
+                            <div class="space-y-2 text-xs">
+                                <div class="flex justify-between">
+                                    <span class="text-slate-400">Jugador:</span>
+                                    <span id="summary-player" class="font-semibold text-white">No Validado</span>
+                                </div>
+                                <div class="flex justify-between">
+                                    <span class="text-slate-400">Producto:</span>
+                                    <span id="summary-product" class="font-semibold text-white">Ninguno</span>
+                                </div>
+                                <div class="flex justify-between">
+                                    <span class="text-slate-400">Canal de Pago:</span>
+                                    <span id="summary-gateway" class="font-semibold text-accentCyan">No Seleccionado</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Zona Financiera y Botón de Disparo hacia Django -->
+                        <div class="mt-6 pt-4 border-t border-white/5">
+                            <div class="flex justify-between items-baseline mb-4">
+                                <span class="text-sm font-semibold text-white">Monto Total:</span>
+                                <!-- Este elemento mostrará el precio base + el 30% cobrado al cliente -->
+                                <span id="summary-total" class="text-3xl font-extrabold text-accentGold font-comfortaa">$0.00</span>
+                            </div>
+                            
+                            <!-- Botón de Envío: Deshabilitado por defecto hasta cumplir validaciones de seguridad -->
+                            <button type="button" id="btn-submit-order" onclick="processInjectTransaction()" class="w-full py-4 bg-gradient-to-r from-accentEmerald to-teal-600 text-white font-extrabold text-sm rounded-xl transition-all flex items-center justify-center gap-2 active:scale-95 glowing-btn-emerald disabled:opacity-40 disabled:cursor-not-allowed" disabled>
+                                <i class="fa-solid fa-circle-check"></i> PROCESAR RECARGA
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+        </div> 
+    </main> 
+
+     <!-- ==========================================
+         CUADRO 9: SIMULATED PROCESS OVERLAY (MODAL DE INYECCIÓN)
+         ========================================== -->
+    <div id="injection-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-cyberDark/95 p-4 backdrop-blur-md">
+        <div class="glass-card max-w-md w-full p-8 rounded-3xl relative overflow-hidden border border-white/10 text-center space-y-6">
+            <!-- Barra decorativa de color superior estilo gamer -->
+            <div class="absolute top-0 left-0 right-0 h-1.5 bg-gradient-to-r from-accentPurple via-accentCyan to-accentGold"></div>
+            
+            <!-- Contenedor del Icono con animación Pulse -->
+            <div id="modal-icon-container" class="w-20 h-20 mx-auto rounded-full bg-accentPurple/10 flex items-center justify-center text-accentPurple animate-pulse text-3xl">
+                <i class="fa-solid fa-server-arrow-down"></i>
+            </div>
+
+            <!-- Título y Estado Descriptivo del Modal -->
+            <div>
+                <h3 id="modal-status-title" class="text-2xl font-bold font-comfortaa">Procesando Transacción</h3>
+                <p id="modal-status-desc" class="text-slate-400 text-sm mt-1">Conectando con el servidor automatizado de Leo Diamonds...</p>
+            </div>
+
+            <!-- Lista de Pasos Dinámicos de Verificación en Tiempo Real -->
+            <div id="modal-process-steps" class="text-left space-y-3 bg-cyberDark/80 p-4 rounded-xl border border-white/5">
+                <div class="flex items-center gap-3 text-xs" id="step-payment-check">
+                    <span class="step-icon text-slate-500"><i class="fa-solid fa-spinner animate-spin"></i></span>
+                    <span class="step-text text-slate-400">Verificando fondos en el canal de pago...</span>
+                </div>
+                <div class="flex items-center gap-3 text-xs" id="step-id-verify">
+                    <span class="step-icon text-slate-600"><i class="fa-solid fa-circle-minus"></i></span>
+                    <span class="step-text text-slate-500">Comprobando ID en base de datos de Garena...</span>
+                </div>
+                <div class="flex items-center gap-3 text-xs" id="step-inject-gems">
+                    <span class="step-icon text-slate-600"><i class="fa-solid fa-circle-minus"></i></span>
+                    <span class="step-text text-slate-500">Ejecutando inyección automática de diamantes...</span>
+                </div>
+            </div>
+
+            <!-- Barra de Progreso Visual Reactiva -->
+            <div class="w-full bg-slate-800 h-2 rounded-full overflow-hidden">
+                <div id="modal-progress-bar" class="bg-gradient-to-r from-accentPurple via-accentCyan to-accentEmerald h-full w-0 transition-all duration-300"></div>
+            </div>
+
+            <!-- Caja de Acción de Retorno (Oculta hasta que el progreso finalice) -->
+            <div id="modal-action-box" class="hidden">
+                <button type="button" onclick="closeModal()" class="w-full py-3 bg-slate-800 hover:bg-slate-700 text-white text-sm font-bold rounded-xl transition-all active:scale-95">
+                    Entendido, Volver
+                </button>
+            </div>
+        </div>
+    </div>
+
+        <!-- ==========================================
+         CUADRO 10: PIE DE PÁGINA COMERCIAL (FOOTER)
+         ========================================== -->
+    <footer class="w-full bg-cyberDark/90 border-t border-white/5 py-8 px-6 mt-12 text-center text-xs text-slate-500 space-y-4">
+        <!-- Derechos de Autor de la Plataforma -->
+        <p>© 2026 Leo Diamonds. Todos los derechos reservados.</p>
+        
+        <!-- Descargo de Responsabilidad Comercial (Cláusula de Seguridad) -->
+        <p class="max-w-md mx-auto leading-relaxed">
+            Leo Diamonds es una plataforma independiente de distribución de pines y redención. No estamos afiliados de manera oficial a Garena.
+        </p>
+    </footer>
