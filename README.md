@@ -1,3 +1,6 @@
+<img width="1439" height="779" alt="Leo Diamonds parte 2" src="https://github.com/user-attachments/assets/19e62234-331a-4265-ab2e-036f3895af97" />
+
+
 # ⚡ Leo Diamonds - Consola de Inyección Automatizada de Diamantes
 
 Plataforma web de alto rendimiento optimizada para la distribución, facturación y despacho automatizado de consumibles y pases de batalla para Garena Free Fire. El sistema integra un motor financiero inteligente de cobro revertido y un ecosistema de notificaciones multimedia de origen cruzado.
