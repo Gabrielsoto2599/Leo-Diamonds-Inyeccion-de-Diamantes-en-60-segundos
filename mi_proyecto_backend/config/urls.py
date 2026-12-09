@@ -1,27 +1,41 @@
-# urls.py - Rutas Oficiales y Seguras de la API de Leo Diamonds
+# urls.py - Rutas Oficiales y Seguras de la API y SPA de Leo Diamonds
+from pathlib import Path
 from django.contrib import admin
-from django.urls import path
-# CORRECCIÓN: Importamos las vistas desde la aplicación real del negocio
+from django.urls import path, re_path
+from django.http import FileResponse, Http404
 from conseguir import views
 
+# Apunta a la raíz de 'Proyecto-Diamantes' donde viven index.html y app.js
+ROOT_DIR = Path(__file__).resolve().parent.parent.parent
+
+def servir_inicio(request):
+    index_path = ROOT_DIR / 'index.html'
+    if index_path.exists():
+        return FileResponse(open(index_path, 'rb'), content_type='text/html; charset=utf-8')
+    raise Http404("index.html no encontrado")
+
+def servir_archivo_raiz(request, filename):
+    file_path = ROOT_DIR / filename
+    if file_path.is_file():
+        return FileResponse(open(file_path, 'rb'))
+    raise Http404(f"{filename} no encontrado")
+
 urlpatterns = [
+    # Página principal de la tienda Leo Diamonds
+    path('', servir_inicio, name='inicio'),
+
     # Consola de Administración Centralizada de Django
     path('admin/', admin.site.urls),
 
-    # --- NUEVOS ENDPOINTS PARA EL CUADRO 2 (LOGIN Y REGISTRO) ---
-    # Atiende la petición de registro del formulario Gamer
+    # --- ENDPOINTS DE AUTENTICACIÓN GAMER ---
     path('api/gamers/registrar/', views.registrar_gamer, name='registrar_gamer'),
-    
-    # Atiende la validación por correo electrónico para iniciar sesión
     path('api/gamers/login/', views.login_gamer, name='login_gamer'),
 
-    # --- RUTAS ORIGINALES DE LA PLATAFORMA ---
-    # Ruta que consulta y registra automáticamente los IDs en SQLite (Cuadro 3)
+    # --- RUTAS DE NEGOCIO Y PAGOS ---
     path('api/validar-jugador/', views.validar_jugador, name='validar_jugador'),
-    
-    # ¡NUEVA RUTA FINANCIERA INTEGRADA! Alimenta el catálogo dinámico de la sección 3
     path('api/obtener-precios-finales/', views.obtener_precios_finales, name='obtener_precios_finales'),
-    
-    # Ruta blindada que procesa la orden de compra aplicando la comisión en el servidor
     path('api/crear-pedido/', views.crear_pedido, name='crear_pedido'),
+
+    # Sirve app.js, estilos e imágenes que estén en la raíz junto a index.html
+    re_path(r'^(?P<filename>[^/]+\.(js|css|png|jpg|jpeg|svg|ico|webp))$', servir_archivo_raiz),
 ]

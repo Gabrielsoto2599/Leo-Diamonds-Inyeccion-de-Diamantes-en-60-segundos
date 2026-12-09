@@ -131,19 +131,17 @@ document.addEventListener('DOMContentLoaded', () => {
             dataGamer.player_id = document.getElementById('reg-id').value.trim();
         }
 
-        // Endpoint válido apuntando a tu backend de Django
+        // Endpoint relativo compatible con producción (Vercel) y desarrollo local
         const endpoint = esModoRegistro 
-            ? "http://127.0.0.1:8000/api/gamers/registrar/"  
-            : "http://127.0.0.1:8000/api/gamers/login/";    
+            ? "/api/gamers/registrar/"  
+            : "/api/gamers/login/";    
 
         try {
         const response = await fetch(endpoint, {
             method: "POST",
-            // CORRECCIÓN 1: Permite recibir y enviar cookies a través de diferentes puertos locales
             credentials: "include", 
             headers: { 
                 "Content-Type": "application/json",
-                // ¡AQUÍ ES DONDE SE ENCIENDE Y SE LLAMA LA FUNCIÓN DE TU CAPTURA!
                 "X-CSRFToken": getCookie('csrftoken')
             },
             body: JSON.stringify(dataGamer)
@@ -174,7 +172,7 @@ document.addEventListener('DOMContentLoaded', () => {
             }
         } catch (error) {
             console.error("Error crítico de conexión con Django:", error);
-            alert("No se pudo establecer conexión con el backend de Leo Diamonds. Verifica que tu servidor o contenedor Docker esté encendido.");
+            alert("No se pudo establecer conexión con el backend de Leo Diamonds. Verifica que tu servidor esté encendido.");
         }
     });
 
@@ -206,8 +204,7 @@ function getCookie(name) {
 // ==========================================================
 // INICIALIZACIÓN PASIVA: FORZAR SETEO DE COOKIE CSRF DESDE EL ARRANQUE
 // ==========================================================
-// CORRECCIÓN 2: Apuntamos al puerto 8000 de Django (donde está el decorador) e incluimos credenciales
-fetch("http://127.0.0.1:8000", { credentials: "include" })
+fetch("/", { credentials: "include" })
     .then(() => console.log("🔒 Escudo de seguridad CSRF Leo Diamonds inicializado correctamente."))
     .catch(err => console.warn("Aviso: Esperando el encendido del servidor Django para CSRF."));
 
@@ -591,8 +588,8 @@ async function validatePlayerID() {
     validateBtn.disabled = true;
 
     try {
-        // CORRECCIÓN 1: Apuntamos explícitamente al puerto 8000 de Django local
-        const response = await fetch(`http://127.0.0.1:8000/api/validar-jugador/?id_jugador=${idInput.value}`);
+        // Ruta relativa compatible con producción (Vercel) y desarrollo local
+        const response = await fetch(`/api/validar-jugador/?id_jugador=${idInput.value}`);
         const data = await response.json();
 
         if (response.ok) {
@@ -606,22 +603,19 @@ async function validatePlayerID() {
             
             // Inyección limpia del alias real
             if (garenaUser) {
-                // CORRECCIÓN 2: Cambiamos data.nombre_usuario por data.nombre_cuenta para que coincida con tu backend
                 garenaUser.innerText = data.nombre_cuenta;
             }
             
             if (profileBox) {
                 profileBox.classList.remove('hidden');
                 profileBox.className = "mt-4 p-4 bg-emerald-500/5 rounded-xl border border-emerald-500/20 flex items-center justify-between animate-fade-in";
-                profileBox.style.display = 'flex'; // Forzar despliegue
+                profileBox.style.display = 'flex';
             }
             
         } else {
-            // Apagamos el estado de carga antes del alert para evitar congelamiento visual
             validateBtn.innerHTML = `<i class="fa-solid fa-magnifying-glass"></i> Validar Jugador`;
             validateBtn.disabled = false;
             
-            // Mutación visual para mostrar error explícito en el badge del Paso 1
             if (statusLabel) {
                 statusLabel.innerText = "NO ENCONTRADO";
                 statusLabel.className = "text-xs font-semibold px-2 py-1 rounded bg-rose-500/20 text-rose-400 border border-rose-500/30";
@@ -634,7 +628,6 @@ async function validatePlayerID() {
     } catch (error) {
         console.error("Error crítico de comunicación con el backend:", error);
         
-        // APAGAR CARGA: Evitamos congelar la interfaz si el servidor se cae
         validateBtn.innerHTML = `<i class="fa-solid fa-magnifying-glass"></i> Validar Jugador`;
         validateBtn.disabled = false;
         
@@ -643,13 +636,11 @@ async function validatePlayerID() {
             statusLabel.className = "text-xs font-semibold px-2 py-1 rounded bg-rose-500/20 text-rose-400 border border-rose-500/30";
         }
         
-        // Mensaje formal para el usuario final en producción
         alert("No se pudo conectar con el servidor de validación. Por favor, verifica tu conexión a internet o intenta de nuevo.");
         resetValidationUI();
         return;
     }
 
-    // Restauración global del botón tras respuesta exitosa de la API
     validateBtn.innerHTML = `<i class="fa-solid fa-magnifying-glass"></i> Validar Jugador`;
     validateBtn.disabled = false;
     if (typeof updateOrderSummary === "function") updateOrderSummary();
@@ -662,32 +653,26 @@ async function validatePlayerID() {
 function selectPaymentGateway(gatewayId) {
     if (gatewayId !== 'pm' && gatewayId !== 'pp' && gatewayId !== 'binance') return;
 
-    // 1. Guardamos la selección en el Estado Global (Sincronizado con Bloque 3 y Bloque 6)
     appState.canalPago = gatewayId;
-    appState.selectedGateway = gatewayId; // Mantenemos compatibilidad con ambos nombres
+    appState.selectedGateway = gatewayId;
 
-    // 2. Control Visual de Estilos en Tailwind para los Botones (Resaltar activo)
     const gateways = {
         pm: document.getElementById('btn-gw-pm') || document.getElementById('gateway-pagomovil'),
         pp: document.getElementById('btn-gw-pp') || document.getElementById('gateway-paypal'),
         binance: document.getElementById('btn-gw-binance') || document.getElementById('gateway-binance')
     };
 
-    // Estilos de ejemplo para tus contenedores (Ajusta los IDs según tu HTML exacto)
     Object.keys(gateways).forEach(key => {
         const btn = gateways[key];
         if (!btn) return;
 
         if (key === gatewayId) {
-            // Estado Activo (Resaltado Cyan o Morado)
             btn.className = "p-4 border-2 border-accentCyan bg-cyberCard/80 rounded-xl cursor-pointer transition-all flex items-center gap-3";
         } else {
-            // Estado Inactivo (Opaco de fondo)
             btn.className = "p-4 border border-white/10 bg-cyberDark/40 hover:border-white/20 rounded-xl cursor-pointer transition-all flex items-center gap-3";
         }
     });
 
-    // 3. ¡LA MAGIA! Forzamos la actualización instantánea de precios en la interfaz
     if (typeof renderProducts === "function") {
         renderProducts(); 
     }
@@ -828,10 +813,10 @@ function cambiarPasarelaPago(gatewayId) {
  */
 async function cargarConfiguracionServidor() {
     try {
-        // CORRECCIÓN: Completamos la URL al endpoint correcto de Django local en el puerto 8000
-        const response = await fetch('http://127.0.0.1:8000/api/obtener-precios-finales/', { 
+        // Ruta relativa compatible con producción (Vercel) y desarrollo local
+        const response = await fetch('/api/obtener-precios-finales/', { 
             method: 'GET',
-            credentials: "include" // Mantiene las cookies de sesión si usas autenticación de Django
+            credentials: "include"
         });
         
         if (response.ok) {
@@ -1170,15 +1155,15 @@ async function processInjectTransaction() {
     const gatewayActual = appState.canalPago || 'pm';
 
     try {
-        // 2. PETICIÓN BLINDADA AL BACKEND DE DJANGO (Apuntando explícitamente al puerto 8000 local)
-        const respuesta = await fetch('http://127.0.0.1:8000/api/crear-pedido/', {
+        // 2. PETICIÓN BLINDADA AL BACKEND DE DJANGO (Ruta relativa para producción y local)
+        const respuesta = await fetch('/api/crear-pedido/', {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({
                 id_jugador: idJugador,
-                producto_id: appState.selectedProduct.id, // Enviamos el ID inmutable (Ej: 'd1')
-                canal_pago: gatewayActual,                // Canal de cobro revertido ('pm', 'pp', 'binance')
-                referencia_pago: referenciaValue          // El hash o nro de referencia ingresado
+                producto_id: appState.selectedProduct.id,
+                canal_pago: gatewayActual,
+                referencia_pago: referenciaValue
             })
         });
 
@@ -1193,8 +1178,7 @@ async function processInjectTransaction() {
         console.log(`Orden #${resultado.pedido_id} guardada con éxito en PostgreSQL por $${resultado.precio_total}`);
 
     } catch (error) {
-        console.warn("Contenedor Django local no detectado en puerto 8000. Corriendo simulación visual...");
-        // Al estar en fase de desarrollo local, permitimos que continúe la animación si se cae el backend
+        console.warn("Contenedor Django local no detectado. Corriendo simulación visual...");
     }
 
     // 3. DESPLIEGUE DEL MODAL ANIMADO DE INYECCIÓN
@@ -1257,76 +1241,4 @@ async function processInjectTransaction() {
         const actionBox = document.getElementById("modal-action-box");
         if (actionBox) actionBox.classList.remove("hidden");
     }, 5500);
-}
-
-function closeModal() {
-    document.getElementById("injection-modal").classList.add("hidden");
-    const iconContainer = document.getElementById("modal-icon-container");
-    const title = document.getElementById("modal-status-title");
-    const desc = document.getElementById("modal-status-desc");
-    const progressBar = document.getElementById("modal-progress-bar");
-    
-    if(iconContainer) {
-        iconContainer.className = "w-20 h-20 mx-auto rounded-full bg-accentPurple/10 flex items-center justify-center text-accentPurple animate-pulse text-3xl";
-        iconContainer.innerHTML = `<i class="fa-solid fa-server-arrow-down"></i>`;
-    }
-    if (title) title.innerText = "Procesando Transacción";
-    if (desc) desc.innerText = "Conectando con el servidor automatizado de Leo Diamonds...";
-    if (progressBar) progressBar.style.width = "0%";
-
-    // Reseteo visual completo del modal de carga (Control seguro de existencia)
-    const s1 = document.getElementById("step-payment-check");
-    const s2 = document.getElementById("step-id-verify");
-    const s3 = document.getElementById("step-inject-gems");
-    
-    if (s1) {
-        s1.querySelector(".step-icon").innerHTML = `<i class="fa-solid fa-spinner animate-spin"></i>`;
-        s1.querySelector(".step-text").className = "step-text text-slate-400";
-    }
-    if (s2) {
-        s2.querySelector(".step-icon").innerHTML = `<i class="fa-solid fa-circle-minus"></i>`;
-        s2.querySelector(".step-text").className = "step-text text-slate-500";
-    }
-    if (s3) {
-        s3.querySelector(".step-icon").innerHTML = `<i class="fa-solid fa-circle-minus"></i>`;
-        s3.querySelector(".step-text").className = "step-text text-slate-500";
-    }
-
-    const actionBox = document.getElementById("modal-action-box");
-    if (actionBox) actionBox.classList.add("hidden");
-
-    // Reseteo completo del formulario de cara a una nueva venta
-    const idInput = document.getElementById("player-id");
-    if (idInput) idInput.value = "";
-    
-    const refField = document.getElementById("gateway-ref");
-    if (refField) refField.value = "";
-    
-    const profileBox = document.getElementById("player-profile-box");
-    if (profileBox) profileBox.classList.add("hidden");
-    
-    const statusLabel = document.getElementById("validation-status");
-    if (statusLabel) {
-        statusLabel.innerText = "Sin Validar";
-        statusLabel.className = "text-xs font-semibold px-2 py-1 rounded bg-slate-800 text-slate-400 border border-white/5";
-    }
-    
-    // Vaciamos el Estado Global de forma limpia
-    appState.verifiedPlayer = null;
-    appState.selectedProduct = null;
-    appState.calculatedTotal = 0.00;
-    
-    // Sincronización del sumario lateral
-    const summaryPlayer = document.getElementById("summary-player");
-    const summaryProduct = document.getElementById("summary-product");
-    const summaryTotal = document.getElementById("summary-total") || document.getElementById("summary-total-usd");
-    
-    if (summaryPlayer) summaryPlayer.innerText = "No Validado";
-    if (summaryProduct) summaryProduct.innerText = "Ninguno";
-    if (summaryTotal) summaryTotal.innerText = "$0.00";
-    
-    // Forzamos el refresco visual de los componentes reactivos
-    if (typeof renderProducts === "function") renderProducts();
-    if (typeof renderPaymentInstructions === "function") renderPaymentInstructions();
-    if (typeof validateSubmission === "function") validateSubmission();
 }
