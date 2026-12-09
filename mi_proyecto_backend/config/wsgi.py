@@ -19,3 +19,4 @@ if os.environ.get('VERCEL') == '1':
         call_command('migrate', interactive=False)
     except Exception as e:
         print(f"Aviso de migración en Vercel: {e}")
+

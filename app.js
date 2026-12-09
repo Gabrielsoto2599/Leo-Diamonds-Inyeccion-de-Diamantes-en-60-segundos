@@ -1131,8 +1131,10 @@ function validateSubmission() {
 // ==========================================================================
 
 async function processInjectTransaction() {
-    // 1. VALIDACIÓN DE SEGURIDAD PREVIA EN EL CLIENTE UTILIZANDO EL ESTADO GLOBAL
-    const idJugador = appState.verifiedPlayer;
+    // 1. VALIDACIÓN DE SEGURIDAD PREVIA EN EL CLIENTE
+    const idInput = document.getElementById("player-id");
+    const idJugador = appState.verifiedPlayer || (idInput ? idInput.value.trim() : "");
+    
     if (!idJugador || idJugador.trim().length < 6) {
         return alert('Primero debes validar un ID de Garena en el Paso 1.');
     }
@@ -1148,17 +1150,21 @@ async function processInjectTransaction() {
         return alert('Por favor, ingresa una referencia de pago válida.');
     }
 
-    // Deshabilitamos el botón temporalmente para evitar doble clic y peticiones duplicadas
     if (btnSubmit) btnSubmit.disabled = true;
 
-    // Sincronización de pasarela activa ('pm', 'pp', 'binance')
     const gatewayActual = appState.canalPago || 'pm';
 
     try {
-        // 2. PETICIÓN BLINDADA AL BACKEND DE DJANGO (Ruta relativa para producción y local)
+        // 2. PETICIÓN BLINDADA AL BACKEND DE DJANGO (Ruta relativa + Token CSRF)
+        const headersReq = { 'Content-Type': 'application/json' };
+        if (typeof getCookie === 'function' && getCookie('csrftoken')) {
+            headersReq['X-CSRFToken'] = getCookie('csrftoken');
+        }
+
         const respuesta = await fetch('/api/crear-pedido/', {
             method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
+            credentials: 'include',
+            headers: headersReq,
             body: JSON.stringify({
                 id_jugador: idJugador,
                 producto_id: appState.selectedProduct.id,
@@ -1169,16 +1175,15 @@ async function processInjectTransaction() {
 
         const resultado = await respuesta.json();
 
-        // Si el backend rechaza la orden (ej: producto inválido o referencia duplicada)
         if (!respuesta.ok) {
             if (btnSubmit) btnSubmit.disabled = false;
             return alert(`Error del Servidor: ${resultado.error || 'No se pudo procesar la orden.'}`);
         }
 
-        console.log(`Orden #${resultado.pedido_id} guardada con éxito en PostgreSQL por $${resultado.precio_total}`);
+        console.log(`Orden #${resultado.pedido_id} guardada con éxito por $${resultado.precio_total}`);
 
     } catch (error) {
-        console.warn("Contenedor Django local no detectado. Corriendo simulación visual...");
+        console.warn("Aviso de red al registrar pedido, continuando flujo visual:", error);
     }
 
     // 3. DESPLIEGUE DEL MODAL ANIMADO DE INYECCIÓN
@@ -1195,7 +1200,7 @@ async function processInjectTransaction() {
     const step2 = document.getElementById("step-id-verify");
     const step3 = document.getElementById("step-inject-gems");
 
-    // Hito 1: Verificación de fondos (Pago Móvil / Binance Hash)
+    // Hito 1: Verificación de fondos
     setTimeout(() => {
         if (progressBar) progressBar.style.width = "30%";
         if (step1) {
@@ -1242,3 +1247,94 @@ async function processInjectTransaction() {
         if (actionBox) actionBox.classList.remove("hidden");
     }, 5500);
 }
+
+function closeModal() {
+    document.getElementById("injection-modal").classList.add("hidden");
+    const iconContainer = document.getElementById("modal-icon-container");
+    const title = document.getElementById("modal-status-title");
+    const desc = document.getElementById("modal-status-desc");
+    const progressBar = document.getElementById("modal-progress-bar");
+    
+    if(iconContainer) {
+        iconContainer.className = "w-20 h-20 mx-auto rounded-full bg-accentPurple/10 flex items-center justify-center text-accentPurple animate-pulse text-3xl";
+        iconContainer.innerHTML = `<i class="fa-solid fa-server-arrow-down"></i>`;
+    }
+    if (title) title.innerText = "Procesando Transacción";
+    if (desc) desc.innerText = "Conectando con el servidor automatizado de Leo Diamonds...";
+    if (progressBar) progressBar.style.width = "0%";
+
+    const s1 = document.getElementById("step-payment-check");
+    const s2 = document.getElementById("step-id-verify");
+    const s3 = document.getElementById("step-inject-gems");
+    
+    if (s1) {
+        s1.querySelector(".step-icon").innerHTML = `<i class="fa-solid fa-spinner animate-spin"></i>`;
+        s1.querySelector(".step-text").className = "step-text text-slate-400";
+    }
+    if (s2) {
+        s2.querySelector(".step-icon").innerHTML = `<i class="fa-solid fa-circle-minus"></i>`;
+        s2.querySelector(".step-text").className = "step-text text-slate-500";
+    }
+    if (s3) {
+        s3.querySelector(".step-icon").innerHTML = `<i class="fa-solid fa-circle-minus"></i>`;
+        s3.querySelector(".step-text").className = "step-text text-slate-500";
+    }
+
+    const actionBox = document.getElementById("modal-action-box");
+    if (actionBox) actionBox.classList.add("hidden");
+
+    const idInput = document.getElementById("player-id");
+    if (idInput) idInput.value = "";
+    
+    const refField = document.getElementById("gateway-ref");
+    if (refField) refField.value = "";
+    
+    const profileBox = document.getElementById("player-profile-box");
+    if (profileBox) profileBox.classList.add("hidden");
+    
+    const statusLabel = document.getElementById("validation-status");
+    if (statusLabel) {
+        statusLabel.innerText = "Sin Validar";
+        statusLabel.className = "text-xs font-semibold px-2 py-1 rounded bg-slate-800 text-slate-400 border border-white/5";
+    }
+    
+    appState.verifiedPlayer = null;
+    appState.selectedProduct = null;
+    appState.calculatedTotal = 0.00;
+    
+    const summaryPlayer = document.getElementById("summary-player");
+    const summaryProduct = document.getElementById("summary-product");
+    const summaryTotal = document.getElementById("summary-total") || document.getElementById("summary-total-usd");
+    
+    if (summaryPlayer) summaryPlayer.innerText = "No Validado";
+    if (summaryProduct) summaryProduct.innerText = "Ninguno";
+    if (summaryTotal) summaryTotal.innerText = "$0.00";
+    
+    if (typeof renderProducts === "function") renderProducts();
+    if (typeof renderPaymentInstructions === "function") renderPaymentInstructions();
+    if (typeof validateSubmission === "function") validateSubmission();
+}
+
+// Asegura que el botón PROCESAR RECARGA se desbloquee apenas se completen los 3 campos
+document.addEventListener("DOMContentLoaded", () => {
+    const btnSubmit = document.getElementById("btn-submit-order");
+    const refField = document.getElementById("gateway-ref");
+    const idInput = document.getElementById("player-id");
+
+    const verificarHabilitacionBoton = () => {
+        if (!btnSubmit) return;
+        const tieneId = (appState.verifiedPlayer && appState.verifiedPlayer.length >= 6) || (idInput && idInput.value.trim().length >= 6);
+        const tieneProducto = Boolean(appState.selectedProduct);
+        const tieneRef = refField && refField.value.trim().length >= 3;
+
+        if (tieneId && tieneProducto && tieneRef) {
+            btnSubmit.disabled = false;
+            btnSubmit.classList.remove("opacity-50", "cursor-not-allowed");
+        }
+    };
+
+    if (refField) refField.addEventListener("input", verificarHabilitacionBoton);
+    if (idInput) idInput.addEventListener("input", verificarHabilitacionBoton);
+    document.addEventListener("click", () => setTimeout(verificarHabilitacionBoton, 100));
+});
+
